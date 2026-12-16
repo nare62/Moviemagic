@@ -1,5 +1,5 @@
 /* Set API_BASE to your AWS server (HTTPS), e.g. "https://api.yourdomain.com". Leave "" for local demo mode (browser storage only). */
-const API_BASE="";
+const API_BASE="https://moviemagic62.duckdns.org";
 async function mmApi(method,path,body){
   const h={"Content-Type":"application/json"},t=localStorage.getItem("mm_token");if(t)h.Authorization="Bearer "+t;
   let r;try{r=await fetch(API_BASE+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("Cannot reach the server. Check your connection.")}
