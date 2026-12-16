@@ -1,8 +1,8 @@
 {
-  "name": "moviemagic",
+  "name": "moviemagic62",
   "deploy": {
-    "install": "echo 'No npm dependencies required for this static site'",
-    "build": "echo 'MovieMagic static frontend is ready to deploy'",
+    "install": "true",
+    "build": "true",
     "output_directory": "."
   }
 }
