@@ -3,10 +3,10 @@ frontend:
   phases:
     build:
       commands:
-        - echo "Static website - no build required"
+        - echo "Static MovieMagic frontend - no npm build required"
   artifacts:
     baseDirectory: .
     files:
-      - "**/*"
+      - '**/*'
   cache:
     paths: []
