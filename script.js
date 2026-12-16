@@ -109,8 +109,7 @@ let profileName = (authUser&&authUser.name) || localStorage.getItem(profileKey) 
 let bookings = safeRead(storageKey, safeRead("moviemagic_demo_bookings_v1", []));
 if (!Array.isArray(bookings) || API_BASE) bookings = [];
 let activeTicketCode = null, cancelTarget = null;
-// Start with every seat available. Only real bookings (local demo storage or the API) reserve seats.
-const MAX_SEATS_PER_BOOKING = 8;
+const occupiedBase = new Set(); // No pre-reserved demo seats; only actual saved bookings can block a seat.
 function safeText(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function movieStatus(movie){
   if (movie.rating === "UPCOMING" || movie.duration === "TBA") return "UPCOMING";
@@ -172,8 +171,7 @@ function openModal(id){const el=$("#"+id);el.classList.remove("hidden");document
 function closeModal(id){$("#"+id).classList.add("hidden");if(!document.querySelector(".modal-backdrop:not(.hidden)"))document.body.style.overflow="";}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600);}
 function getReservedSeats(movie,time){
-  const reserved = new Set();
-  takenServer.forEach(x=>reserved.add(x));
+  const reserved = new Set(occupiedBase);takenServer.forEach(x=>reserved.add(x));
   bookings.filter(b=>b.status!=="CANCELLED" && b.title===movie.title && b.time===time && (b.date||"")===showDate().toLocaleDateString("en-IN") && (b.theatreId||"default")===activeTheatreId())
     .forEach(b=>(b.seats||[]).forEach(s=>reserved.add(s)));
   return reserved;
@@ -551,22 +549,7 @@ window.confetti=()=>{if(calm)return;const c=mk("confetti","canvas"),x=c.getConte
 
 /* ===== AWS backend mode (active only when API_BASE is set in api.js) ===== */
 var takenServer=new Set();
-var seatRefreshRequest=0;
-async function refreshTaken(){
-  if(!API_BASE||!activeMovie||!activeTime){takenServer=new Set();return;}
-  const requestId=++seatRefreshRequest;
-  const movieId=activeMovie.id, time=activeTime, day=activeDay, theatreId=activeTheatre.id;
-  try{
-    const d=await mmApi("GET","/api/seats?movieId="+movieId+"&time="+encodeURIComponent(time)+"&day="+day+"&theatre="+encodeURIComponent(theatreId));
-    // Ignore a slow response for a show/movie the user has already switched away from.
-    if(requestId!==seatRefreshRequest || !activeMovie || activeMovie.id!==movieId || activeTime!==time || activeDay!==day || activeTheatre.id!==theatreId)return;
-    if(!d || !Array.isArray(d.seats))throw new Error("The server returned an invalid seat list.");
-    takenServer=new Set(d.seats.filter(s=>/^[A-F](?:[1-9])$/.test(s)));
-    renderSeats();updateSummary();
-  }catch(e){
-    if(requestId===seatRefreshRequest)toast("Could not refresh seat availability. Please try again.");
-  }
-}
+async function refreshTaken(){if(!API_BASE||!activeMovie||!activeTime)return;try{const d=await mmApi("GET","/api/seats?movieId="+activeMovie.id+"&time="+encodeURIComponent(activeTime)+"&day="+activeDay+"&theatre="+encodeURIComponent(activeTheatre.id));takenServer=new Set(d.seats);renderSeats();updateSummary()}catch(e){}}
 if(API_BASE&&authUser)mmApi("GET","/api/bookings").then(d=>{bookings=d.bookings;renderBookings()}).catch(e=>toast(e.message));
 
 /* ===== Header search button + admin movie editor ===== */
