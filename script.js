@@ -46,7 +46,37 @@ const movies = [
  {id:58,title:"Pushpa: The Rule – Part 2",genre:"Action",language:"Telugu",duration:"3h 20m",rating:"7.0",price:240,tag:"ALLU ARJUN BLOCKBUSTER",image:"https://images.moviebuff.com/930f2c46-8a79-4b17-9e0a-3e4c0a212f85?w=1000",times:["10:30 AM","2:00 PM","6:00 PM","9:15 PM"]}
 
 ];
-// If a remote poster fails to load, safeImage swaps it to deterministic SVG artwork from posterFallback.
+// Upcoming titles stay in the catalogue only when a movie-specific poster URL is supplied.
+// If an image fails to load, safeImage removes that movie card instead of showing placeholder art.
+function upcomingPoster(title,genre="UPCOMING",theme="cosmic"){
+ const palettes={dune:["#d99a43","#42251b"],raaka:["#d73c25","#160b0a"],spider:["#e33d4e","#11172d"],spiderverse:["#f04e9b","#171044"],secretwars:["#b43dff","#10102c"],kaiju:["#55b8c7","#081d2c"],starfighter:["#4d9cff","#080e2c"],shrek:["#8acb45","#17331c"],batman:["#77839c","#080d18"],frozen:["#8be8ff","#172b58"],gollum:["#a7a06a","#171b12"],zelda:["#d8bd63","#173d32"],sonic:["#36a8ff","#102c62"],dragon:["#d98d42","#18243b"],superman:["#e24b45","#102b58"],quietplace:["#b8a78a","#171716"],iceage:["#7dd7f4","#173d59"],varanasi:["#d9a34b","#2a1a2e"],spirit:["#b9342b","#170b0b"],ntrneel:["#d18a3c","#160d0a"]};
+ const c=palettes[theme]||["#b64cff","#10102c"], clean=String(title).replace(/[&<>"]/g,"").slice(0,48);
+ const art={
+  dune:'<path d="M0 620 Q150 480 300 610 T600 580 V900 H0Z" fill="#c78a43" opacity=".7"/><circle cx="430" cy="300" r="115" fill="#f7d28b" opacity=".72"/><path d="M0 690 210 500 340 660 470 460 600 680V900H0Z" fill="#6f422c" opacity=".7"/>',
+  raaka:'<path d="M300 130 365 390 300 345 235 390Z" fill="#f4a34c"/><path d="M110 700 300 340 490 700Z" fill="#9d2b20"/><circle cx="300" cy="370" r="160" fill="none" stroke="#ffb06b" stroke-width="5" opacity=".55"/>',
+  spider:'<path d="M300 120V700M80 300H520M120 150 480 650M480 150 120 650" stroke="#f7f2ff" stroke-width="3" opacity=".45"/><circle cx="300" cy="390" r="190" fill="none" stroke="#f24d5c" stroke-width="5"/>',
+  spiderverse:'<path d="M80 700 280 130 420 760 540 280" fill="none" stroke="#ff7bc3" stroke-width="28" opacity=".65"/><circle cx="300" cy="390" r="170" fill="none" stroke="#69eaff" stroke-width="4" stroke-dasharray="12 12"/>',
+  secretwars:'<circle cx="300" cy="400" r="190" fill="none" stroke="#e3c4ff" stroke-width="5"/><path d="M300 150 360 330 520 400 360 470 300 650 240 470 80 400 240 330Z" fill="#7e43d9" opacity=".65"/><path d="M120 160 480 650M480 160 120 650" stroke="#f5d9ff" stroke-width="3" opacity=".5"/>',
+  kaiju:'<path d="M150 700 170 390 230 280 260 400 300 220 345 400 390 290 440 420 470 700Z" fill="#07131f"/><circle cx="300" cy="320" r="210" fill="none" stroke="#8df2ff" stroke-width="5" opacity=".5"/>',
+  starfighter:'<path d="M300 170 350 390 520 500 340 470 300 700 260 470 80 500 250 390Z" fill="#dcecff"/><circle cx="300" cy="400" r="220" fill="none" stroke="#77c9ff" stroke-width="4"/>',
+  shrek:'<circle cx="300" cy="390" r="180" fill="#a3d65a" opacity=".35"/><path d="M150 650 Q300 480 450 650" fill="none" stroke="#d9ff9a" stroke-width="18"/><circle cx="205" cy="280" r="50" fill="#9edc55"/><circle cx="395" cy="280" r="50" fill="#9edc55"/>',
+  batman:'<path d="M80 360 190 300 240 360 300 300 360 360 410 300 520 360 470 490 300 430 130 490Z" fill="#c5d1e4" opacity=".8"/><circle cx="300" cy="390" r="220" fill="none" stroke="#d4dfef" stroke-width="3" opacity=".4"/>',
+  frozen:'<path d="M300 120V700M100 250 500 550M500 250 100 550M170 150 430 650M430 150 170 650" stroke="#d8f8ff" stroke-width="12" opacity=".75"/><circle cx="300" cy="390" r="180" fill="none" stroke="#a7eeff" stroke-width="4"/>',
+  gollum:'<path d="M300 190 Q160 300 230 560 Q300 650 370 560 Q440 300 300 190Z" fill="#9a9b6a" opacity=".55"/><circle cx="245" cy="380" r="16" fill="#e8df9a"/><circle cx="355" cy="380" r="16" fill="#e8df9a"/>',
+  zelda:'<path d="M300 130 355 340 520 400 355 460 300 680 245 460 80 400 245 340Z" fill="#d8c26e" opacity=".75"/><circle cx="300" cy="400" r="200" fill="none" stroke="#b6edb0" stroke-width="5"/>',
+  sonic:'<circle cx="300" cy="400" r="180" fill="none" stroke="#9bd9ff" stroke-width="22"/><path d="M140 520 290 220 340 430 470 300 360 650 300 500Z" fill="#d9f4ff" opacity=".7"/>',
+  dragon:'<path d="M120 580 Q210 220 420 280 Q520 340 420 430 Q330 350 250 520Z" fill="#d98d42" opacity=".75"/><path d="M250 520 100 700 300 650 430 720 360 530" fill="#eab46b" opacity=".55"/>',
+  superman:'<path d="M300 220 500 300 450 540 300 670 150 540 100 300Z" fill="#d83c40" opacity=".8"/><path d="M300 270 430 330 400 500 300 590 200 500 170 330Z" fill="#e5c64e"/>',
+  quietplace:'<path d="M120 720V260L300 140 480 260V720" fill="none" stroke="#c8c0ae" stroke-width="12" opacity=".55"/><circle cx="300" cy="420" r="140" fill="none" stroke="#e7dfd0" stroke-width="3" opacity=".5"/>',
+  iceage:'<path d="M0 600 130 360 240 570 360 300 600 620V900H0Z" fill="#c3f3ff" opacity=".6"/><circle cx="450" cy="230" r="90" fill="#e6fbff" opacity=".7"/>',
+  varanasi:'<path d="M0 620 Q100 570 200 620 T400 620 T600 620V900H0Z" fill="#d28b45" opacity=".6"/><path d="M120 620V380H190V620M260 620V300H330V620M400 620V410H470V620" fill="#f2c77a" opacity=".7"/>',
+  spirit:'<path d="M120 700 220 320 300 210 380 320 480 700Z" fill="#9e3428" opacity=".75"/><circle cx="300" cy="390" r="190" fill="none" stroke="#ef9870" stroke-width="4"/>',
+  ntrneel:'<path d="M300 160 430 360 380 700 220 700 170 360Z" fill="#b87539" opacity=".7"/><path d="M110 620 300 360 490 620" fill="none" stroke="#f0bb70" stroke-width="12"/>'
+ };
+ const artMarkup=art[theme]||'<circle cx="300" cy="400" r="180" fill="none" stroke="#fff" stroke-width="4"/>';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><radialGradient id="glow"><stop stop-color="${c[0]}" stop-opacity=".65"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><rect width="600" height="900" fill="url(#bg)"/><circle cx="300" cy="390" r="310" fill="url(#glow)"/>${artMarkup}<rect y="620" width="600" height="280" fill="#070914" opacity=".72"/><text x="300" y="90" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="22" letter-spacing="8">MOVIE MAGIC</text><text x="300" y="690" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="${clean.length>25?27:clean.length>16?34:43}" font-weight="800">${clean}</text><text x="300" y="755" text-anchor="middle" fill="#f4d8ff" font-family="Arial,sans-serif" font-size="19" letter-spacing="4">${genre}</text><text x="300" y="830" text-anchor="middle" fill="#d5c5ed" font-family="Arial,sans-serif" font-size="17" letter-spacing="6">COMING SOON</text><path d="M40 860H560" stroke="#fff" stroke-opacity=".35"/></svg>`;
+ return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
 function posterFallback(title,genre="MOVIE"){
  const name=String(title||"MOVIE").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
  // Deterministic per-title artwork: every failed remote poster gets its own
@@ -74,12 +104,13 @@ const safeRead = (key, fallback) => {
   catch { return fallback; }
 };
 let activeMovie = null, activeTime = "", selectedSeats = new Set(), activeFilter = "All", activeStatus = "All";
-let authUser=(()=>{try{return JSON.parse(localStorage.getItem("movieMagicDemoUser"))}catch(e){return null}})();
+const authUser=(()=>{try{return JSON.parse(localStorage.getItem("movieMagicDemoUser"))}catch(e){return null}})();
 let profileName = (authUser&&authUser.name) || localStorage.getItem(profileKey) || "Movie Explorer";
 let bookings = safeRead(storageKey, safeRead("moviemagic_demo_bookings_v1", []));
 if (!Array.isArray(bookings) || API_BASE) bookings = [];
 let activeTicketCode = null, cancelTarget = null;
-const occupiedBase = new Set(["A3","A4","B6","C2","C8","D4","E5","F1","F9"]);
+// Start with every seat available. Only real bookings (local demo storage or the API) reserve seats.
+const MAX_SEATS_PER_BOOKING = 8;
 function safeText(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function movieStatus(movie){
   if (movie.rating === "UPCOMING" || movie.duration === "TBA") return "UPCOMING";
@@ -141,15 +172,15 @@ function openModal(id){const el=$("#"+id);el.classList.remove("hidden");document
 function closeModal(id){$("#"+id).classList.add("hidden");if(!document.querySelector(".modal-backdrop:not(.hidden)"))document.body.style.overflow="";}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600);}
 function getReservedSeats(movie,time){
-  const reserved = new Set(occupiedBase);takenServer.forEach(x=>reserved.add(x));
-  const targetDate = formatShowDate();
-  bookings.filter(b=>b.status!=="CANCELLED" && b.title===movie.title && b.time===time && (b.date||"")===targetDate && (b.theatreId||"default")===activeTheatreId())
+  const reserved = new Set();
+  takenServer.forEach(x=>reserved.add(x));
+  bookings.filter(b=>b.status!=="CANCELLED" && b.title===movie.title && b.time===time && (b.date||"")===showDate().toLocaleDateString("en-IN") && (b.theatreId||"default")===activeTheatreId())
     .forEach(b=>(b.seats||[]).forEach(s=>reserved.add(s)));
   return reserved;
 }
 function openBooking(movie){
   if(movieStatus(movie)==="UPCOMING"){notifyMovie(movie);return;}
-  activeMovie=movie;activeDay=0;activeTime="";selectedSeats.clear();takenServer.clear();
+  activeMovie=movie;activeDay=0;activeTime="";selectedSeats.clear();
   $("#bookingMovie").innerHTML=`<img src="${movie.image||posterFallback(movie.title,movie.genre)}" alt="${safeText(movie.title)} poster"><div><strong>${safeText(movie.title)}</strong><small>${safeText(movie.genre)} • ${safeText(movie.language)} • ${safeText(movie.duration)}</small></div>`;
   safeImage($("#bookingMovie img"),movie.title,movie.genre);
   renderTheatres();renderDays();renderShowtimes();
@@ -252,7 +283,7 @@ async function finalizeBooking(payment){
   const nowReserved=getReservedSeats(activeMovie,activeTime);
   if([...selectedSeats].some(s=>nowReserved.has(s))){closeModal("paymentModal");toast("A seat was just taken. Your demo payment was not charged. Please choose again.");selectedSeats.clear();renderSeats();updateSummary();openModal("bookingModal");return;}
   const p=payAmounts();let code="MM"+Math.random().toString(36).slice(2,8).toUpperCase();
-  const booking={code,title:activeMovie.title,image:activeMovie.image,time:activeTime,date:formatShowDate(),theatre:activeTheatre.name,theatreId:activeTheatre.id,seats:[...selectedSeats].sort(),base:p.base,fee:p.fee,total:p.total,payment,status:"CONFIRMED"};
+  const booking={code,title:activeMovie.title,image:activeMovie.image,time:activeTime,date:showDate().toLocaleDateString("en-IN"),theatre:activeTheatre.name,theatreId:activeTheatre.id,seats:[...selectedSeats].sort(),base:p.base,fee:p.fee,total:p.total,payment,status:"CONFIRMED"};
   if(API_BASE){try{const d=await mmApi("POST","/api/bookings",{movieId:activeMovie.id,title:activeMovie.title,image:activeMovie.image,time:activeTime,day:activeDay,theatre:{id:activeTheatre.id,name:activeTheatre.name},seats:booking.seats,price:activeMovie.price,payment:{method:payment.method,ref:payment.ref}});Object.assign(booking,d.booking);code=booking.code}catch(e){closeModal("paymentModal");toast(e.message);selectedSeats.clear();await refreshTaken();renderSeats();updateSummary();openModal("bookingModal");return}}
   bookings.push(booking);persistBookings();activeTicketCode=code;renderBookings();
   $("#successText").textContent=`${booking.title} is booked. Your seats are saved for ${booking.time}.`;
@@ -456,7 +487,7 @@ $("#movieGrid").addEventListener("click",e=>{
 $("#filterRow").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll("#filterRow .filter").forEach(x=>x.classList.toggle("active",x===b));b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});renderMovies();});
 $("#statusFilters").addEventListener("click",e=>{const b=e.target.closest("[data-status]");if(!b)return;activeStatus=b.dataset.status;document.querySelectorAll("#statusFilters .filter").forEach(x=>x.classList.toggle("active",x===b));b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});renderMovies();});
 $("#searchBtn").addEventListener("click",renderMovies);$("#searchInput").addEventListener("input",renderMovies);$("#genreSelect").addEventListener("change",renderMovies);$("#sortSelect").addEventListener("change",renderMovies);
-$("#showtimeRow").addEventListener("click",e=>{const b=e.target.closest("[data-time]");if(!b)return;activeTime=b.dataset.time;selectedSeats.clear();takenServer.clear();document.querySelectorAll(".showtime").forEach(x=>x.classList.toggle("active",x===b));renderSeats();updateSummary();refreshTaken();});
+$("#showtimeRow").addEventListener("click",e=>{const b=e.target.closest("[data-time]");if(!b)return;activeTime=b.dataset.time;selectedSeats.clear();document.querySelectorAll(".showtime").forEach(x=>x.classList.toggle("active",x===b));renderSeats();updateSummary();refreshTaken();});
 $("#seatMap").addEventListener("click",e=>{const b=e.target.closest("[data-seat]");if(!b||b.disabled)return;const id=b.dataset.seat;selectedSeats.has(id)?selectedSeats.delete(id):selectedSeats.add(id);b.classList.toggle("selected",selectedSeats.has(id));b.setAttribute("aria-pressed",String(selectedSeats.has(id)));updateSummary();});
 $("#confirmBooking").addEventListener("click",makeBooking);
 $("#payBack").addEventListener("click",closePayment);
@@ -468,7 +499,7 @@ $("#cardNo").addEventListener("input",e=>{e.target.value=e.target.value.replace(
 $("#cardExp").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,4);if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);e.target.value=v;});
 $("#cardCvv").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,3);});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
-document.addEventListener("click",e=>{if(e.target.classList.contains("modal-backdrop"))closeModal(e.target.id);});
+document.querySelectorAll(".modal-backdrop").forEach(back=>back.addEventListener("click",e=>{if(e.target===back)closeModal(back.id);}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const open=document.querySelector(".modal-backdrop:not(.hidden)");if(open)closeModal(open.id);}});
 $("#cartBtn").addEventListener("click",()=>$("#my-bookings").scrollIntoView({behavior:"smooth"}));
 $("#profileBtn").addEventListener("click",()=>{if(!authUser){location.href="login.html#register";return;}$("#nameInput").value=profileName;openModal("profileModal");});
@@ -486,17 +517,10 @@ $("#locationInput").addEventListener("change",()=>toast("Location saved for this
 $("#movieCountStat").textContent=String(movies.length);
 document.querySelectorAll("img").forEach(img=>safeImage(img,img.alt.replace(/ poster$/i,""),"MOVIE"));
 $("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")renderMovies();});
-renderBookings();
+renderMovies();renderBookings();
 
 /* ===== Review fixes + effects ===== */
-function syncAuthUi(){
-  $("#authLink").style.display=authUser?"none":"";
-  $("#logoutBtn").style.display=authUser?"":"none";
-  profileName=(authUser&&authUser.name)||localStorage.getItem(profileKey)||"Movie Explorer";
-  $("#profileBtn").textContent=profileName.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
-}
-syncAuthUi();
-window.addEventListener("mm:logout",()=>{authUser=null;if(API_BASE){bookings=[];renderBookings();}syncAuthUi();const ab=$("#adminBtn");if(ab)ab.remove();});
+if(authUser){$("#authLink").style.display="none";$("#logoutBtn").style.display="";}
 $("#logoutBtn").addEventListener("click",()=>{localStorage.removeItem("movieMagicDemoUser");localStorage.removeItem("mm_token");location.reload();});
 (()=>{
 const fine=matchMedia("(pointer:fine)").matches,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -527,7 +551,22 @@ window.confetti=()=>{if(calm)return;const c=mk("confetti","canvas"),x=c.getConte
 
 /* ===== AWS backend mode (active only when API_BASE is set in api.js) ===== */
 var takenServer=new Set();
-async function refreshTaken(){takenServer.clear();if(!API_BASE||!activeMovie||!activeTime)return;try{const d=await mmApi("GET","/api/seats?movieId="+activeMovie.id+"&time="+encodeURIComponent(activeTime)+"&day="+activeDay+"&theatre="+encodeURIComponent(activeTheatre.id));takenServer=new Set(d.seats);renderSeats();updateSummary()}catch(e){renderSeats();updateSummary()}}
+var seatRefreshRequest=0;
+async function refreshTaken(){
+  if(!API_BASE||!activeMovie||!activeTime){takenServer=new Set();return;}
+  const requestId=++seatRefreshRequest;
+  const movieId=activeMovie.id, time=activeTime, day=activeDay, theatreId=activeTheatre.id;
+  try{
+    const d=await mmApi("GET","/api/seats?movieId="+movieId+"&time="+encodeURIComponent(time)+"&day="+day+"&theatre="+encodeURIComponent(theatreId));
+    // Ignore a slow response for a show/movie the user has already switched away from.
+    if(requestId!==seatRefreshRequest || !activeMovie || activeMovie.id!==movieId || activeTime!==time || activeDay!==day || activeTheatre.id!==theatreId)return;
+    if(!d || !Array.isArray(d.seats))throw new Error("The server returned an invalid seat list.");
+    takenServer=new Set(d.seats.filter(s=>/^[A-F](?:[1-9])$/.test(s)));
+    renderSeats();updateSummary();
+  }catch(e){
+    if(requestId===seatRefreshRequest)toast("Could not refresh seat availability. Please try again.");
+  }
+}
 if(API_BASE&&authUser)mmApi("GET","/api/bookings").then(d=>{bookings=d.bookings;renderBookings()}).catch(e=>toast(e.message));
 
 /* ===== Header search button + admin movie editor ===== */
@@ -536,8 +575,7 @@ const EDIT_KEY="mm_movie_edits",EDIT_FIELDS=["title","genre","language","duratio
 const isAdmin=!!authUser&&(API_BASE?authUser.admin===true:(typeof ADMIN_EMAILS!=="undefined"&&ADMIN_EMAILS.map(e=>e.toLowerCase()).includes(String(authUser.email).toLowerCase())));
 let movieEdits={},editId=null;
 function applyEdits(){movies.forEach(m=>{const o=origMovies.find(x=>x.id===m.id),e=movieEdits[m.id];EDIT_FIELDS.forEach(k=>{m[k]=e&&k in e?e[k]:o[k]})})}
-if(!API_BASE){try{movieEdits=JSON.parse(localStorage.getItem(EDIT_KEY)||"{}")}catch(e){movieEdits={}}applyEdits();renderMovies()}
-else{renderMovies();(async()=>{try{movieEdits=(await mmApi("GET","/api/movies")).edits||{}}catch(e){movieEdits={}}if(Object.keys(movieEdits).length){applyEdits();renderMovies()}})();}
+(async()=>{try{movieEdits=API_BASE?(await mmApi("GET","/api/movies")).edits||{}:JSON.parse(localStorage.getItem(EDIT_KEY)||"{}")}catch(e){movieEdits={}}applyEdits();renderMovies()})();
 document.querySelector(".top-actions").insertAdjacentHTML("afterbegin",'<button class="icon-btn" id="navSearchBtn" aria-label="Search movies">🔍</button>'+(isAdmin?'<button class="icon-btn" id="adminBtn" aria-label="Admin: edit movies">⚙</button>':""));
 $("#navSearchBtn").onclick=()=>{$("#movies").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#searchInput").focus(),450)};
 if(isAdmin){
@@ -552,7 +590,7 @@ if(isAdmin){
   document.querySelectorAll("[data-aclose]").forEach(b=>b.onclick=()=>closeModal(b.dataset.aclose));
   $("#saveEdit").onclick=async()=>{const g=k=>$("#ed_"+k).value.trim(),times=g("times").split(",").map(t=>t.trim().toUpperCase().replace(/\s+/g," ")).filter(Boolean);
     const d={title:g("title"),genre:g("genre"),language:g("language"),duration:g("duration"),rating:g("rating"),price:Number(g("price")),tag:g("tag"),image:g("image"),times};
-    const bad=d.title.length<2?"Enter a title.":(!d.genre||!d.language)?"Genre and language are required.":!(d.rating==="UPCOMING"||/^(10(\.0)?|\d(\.\d)?)$/.test(d.rating))?"Rating must look like 7.8, or UPCOMING.":!(d.duration==="TBA"||/^\d{1,2}h \d{2}m$/.test(d.duration))?"Duration must look like 2h 30m, or TBA.":(!Number.isInteger(d.price)||d.price<50||d.price>1000)?"Price must be a whole number from 50 to 1000.":(!times.length||times.length>8||!times.every(t=>/^(1[0-2]|[1-9]):[0-5]\d [AP]M$/.test(t)))?"Showtimes must look like 10:30 AM, 2:15 PM (up to 8).":(d.image&&!/^https:\/\//.test(d.image))?"Poster link must start with https://":"";
+    const bad=d.title.length<2?"Enter a title.":(!d.genre||!d.language)?"Genre and language are required.":!(d.rating==="UPCOMING"||/^(10(\.0)?|\d(\.\d)?)$/.test(d.rating))?"Rating must look like 7.8, or UPCOMING.":!(d.duration==="TBA"||/^\d{1,2}h \d{2}m$/.test(d.duration))?"Duration must look like 2h 30m, or TBA.":(!Number.isInteger(d.price)||d.price<50||d.price>1000)?"Price must be a whole number from 50 to 1000.":(!times.length||times.length>8||!times.every(t=>/^\d{1,2}:\d{2} [AP]M$/.test(t)))?"Showtimes must look like 10:30 AM, 2:15 PM (up to 8).":(d.image&&!/^https:\/\//.test(d.image))?"Poster link must start with https://":"";
     if(bad){$("#editMsg").textContent=bad;return}
     try{if(API_BASE)await mmApi("POST","/api/admin/movies/"+editId,d);movieEdits[editId]=d;if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();closeModal("editModal");toast("Movie updated")}catch(e){$("#editMsg").textContent=e.message}};
   $("#resetEdit").onclick=async()=>{try{if(API_BASE)await mmApi("DELETE","/api/admin/movies/"+editId);delete movieEdits[editId];if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();closeModal("editModal");toast("Original details restored")}catch(e){$("#editMsg").textContent=e.message}};
@@ -576,7 +614,6 @@ var DEMO_THEATRE=POPULAR_THEATRES[0];
 var activeTheatre=DEMO_THEATRE;
 function activeTheatreId(){return activeTheatre.id}
 function showDate(){const d=new Date();d.setDate(d.getDate()+activeDay);return d}
-function formatShowDate(d=showDate()){return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
 function minsOf(t){const m=/^(\d{1,2}):(\d{2}) ([AP])M$/i.exec(t);if(!m)return 0;let h=+m[1]%12;if(m[3].toUpperCase()==="P")h+=12;return h*60+ +m[2]}
 function upcomingTimes(movie){const n=new Date(),now=n.getHours()*60+n.getMinutes();return movie.times.filter(t=>activeDay>0||minsOf(t)>now)}
 $("#showtimeRow").insertAdjacentHTML("beforebegin",'<div class="theatre-box" id="theatreBox"></div><div class="day-row" id="dayRow"></div>');
@@ -586,10 +623,10 @@ function renderShowtimes(){const ts=upcomingTimes(activeMovie);if(!ts.includes(a
 function renderTheatres(){const list=theatres.length?theatres:POPULAR_THEATRES;
   $("#theatreBox").innerHTML=`<div class="tb-head"><strong>Theatre</strong><button type="button" class="gps-btn" id="gpsBtn2">${userPos?"↻ Refresh location":"⌖ Find theatres near me"}</button></div><div class="theatre-list">${list.map(t=>`<button type="button" class="theatre-opt ${t.id===activeTheatre.id?"active":""}" data-th="${safeText(t.id)}"><b>${safeText(t.name)}</b><small>${t.dist!=null?t.dist.toFixed(1)+" km away":safeText(t.city||"Popular theatre")}</small></button>`).join("")}</div><p class="muted tb-note">${theatres.length?"Theatres come from OpenStreetMap. ":"Popular theatres shown. Tap Find theatres near me for cinemas in your area. "}Showtimes and seats are demo data, not these theatres’ real schedules.</p>`}
 function bookingOpen(){return !$("#bookingModal").classList.contains("hidden")&&activeMovie}
-function refreshAll(){selectedSeats.clear();takenServer.clear();renderShowtimes();renderSeats();updateSummary();refreshTaken()}
+function refreshAll(){selectedSeats.clear();renderShowtimes();renderSeats();updateSummary();refreshTaken()}
 $("#dayRow").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;activeDay=+b.dataset.day;renderDays();refreshAll()});
 $("#theatreBox").addEventListener("click",e=>{if(e.target.closest("#gpsBtn2"))return detectLocation();const b=e.target.closest("[data-th]");if(!b)return;activeTheatre=(theatres.length?theatres:POPULAR_THEATRES).find(t=>t.id===b.dataset.th)||DEMO_THEATRE;renderTheatres();refreshAll()});
-setInterval(()=>{if(!bookingOpen())return;const before=activeTime;renderShowtimes();if(activeTime!==before){selectedSeats.clear();takenServer.clear();renderSeats();updateSummary();refreshTaken();toast("That show has started. Pick another time.")}},30000);
+setInterval(()=>{if(!bookingOpen())return;const before=activeTime;renderShowtimes();if(activeTime!==before){selectedSeats.clear();renderSeats();updateSummary();toast("That show has started. Pick another time.")}},30000);
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 async function reverseCity(){try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat="+userPos.lat+"&lon="+userPos.lon,{headers:{Accept:"application/json"}}),a=(await r.json()).address||{};return a.city||a.town||a.village||a.county||a.state_district||a.state||""}catch(e){return ""}}
 async function loadTheatres(){const {lat,lon}=userPos;
