@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <title>Movie Magic — Book Your Next Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Movie Magic home"><span class="brand-mark">M</span><span>MOVIE<span class="brand-accent">MAGIC</span><small>YOUR NEXT SCENE STARTS HERE</small></span></a>
+    <nav class="desktop-nav"><a class="active" href="#explore">Explore</a><a href="#how">How it works</a><a href="#my-bookings">My bookings</a></nav>
+    <div class="top-actions"><button class="icon-btn" id="cartBtn" aria-label="My bookings">▣<span class="cart-dot" id="bookingDot"></span></button><button class="profile-btn" id="profileBtn">NK</button></div>
+  </header>
+
+  <main>
+    <section class="hero" id="explore">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> THE BIG SCREEN, REIMAGINED</div>
+        <h1>Every seat has<br>a <span class="gradient-text">story.</span></h1>
+        <p>Discover the movies you love. Find your perfect showtime. Make tonight unforgettable.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#movies">Explore movies <span>↗</span></a><a class="text-btn" href="#how">How it works <span>→</span></a></div>
+        <div class="hero-stats"><div><strong id="movieCountStat">45</strong><span>Movies to explore</span></div><i></i><div><strong>4K</strong><span>Big-screen moments</span></div><i></i><div><strong>24/7</strong><span>Easy booking</span></div></div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="poster-stack">
+          <div class="poster poster-back"><img src="https://images.moviebuff.com/80b59b90-50e9-4c6d-8bdf-d94cba7661f3?w=1000" alt="Salaar: Part 1 Ceasefire poster"></div>
+          <div class="poster poster-front"><img src="https://lumiere-a.akamaihd.net/v1/images/g_movies_avengersdoomsday_final_poster_53e86aac.jpeg" alt="Avengers Doomsday poster"><div class="poster-shade"></div><div class="poster-label"><span>FEATURED BLOCKBUSTER</span><strong>Avengers:<br>Doomsday</strong><small>MARVEL CINEMATIC EVENT</small></div></div>
+          <div class="floating-chip chip-top">✦ &nbsp; YOUR SEAT, YOUR STORY</div><div class="floating-chip chip-bottom"><span class="chip-icon">▶</span><span><b>Ready for movie night?</b><small>Find a show near you</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cinema-marquee" aria-label="Movie Magic highlights"><div class="marquee-track"><span>✦ NOW SHOWING</span><i>•</i><span>UPCOMING BLOCKBUSTERS</span><i>•</i><span>MARVEL UNIVERSE</span><i>•</i><span>TELUGU CINEMA</span><i>•</i><span>BIG SCREEN RE-RELEASES</span><i>•</i><span>✦ NOW SHOWING</span><i>•</i><span>UPCOMING BLOCKBUSTERS</span><i>•</i><span>MARVEL UNIVERSE</span></div></div>
+
+    <section class="search-panel">
+      <div class="search-field"><label for="locationInput">LOCATION</label><div class="field-line"><span>⌖</span><input id="locationInput" value="Anantapur" aria-label="Location"></div></div>
+      <div class="search-field"><label for="genreSelect">GENRE</label><div class="field-line"><span>▦</span><select id="genreSelect" aria-label="Genre"><option>All genres</option><option>Action</option><option>Drama</option><option>Sci-Fi</option><option>Comedy</option><option>Thriller</option><option>Fantasy</option><option>Animation</option><option>Adventure</option><option>Horror</option><option>Romance</option></select></div></div>
+      <div class="search-field search-movie"><label for="searchInput">FIND YOUR MOVIE</label><div class="field-line"><span>⌕</span><input id="searchInput" placeholder="Search title or language..." aria-label="Search movies"></div></div>
+      <button class="search-btn" id="searchBtn">Find movies <span>→</span></button>
+    </section>
+
+    <section class="section-block" id="movies">
+      <div class="section-heading"><div><div class="eyebrow">THE MOVIE UNIVERSE · CURATED FOR YOU</div><h2>Find your <span class="gradient-text">next favourite.</span></h2><p class="section-sub">Handpicked stories for every kind of movie lover.</p></div><a class="view-all" href="#movies">View all movies <span>↗</span></a></div>
+      <div class="catalogue-toolbar"><div class="filter-row" id="statusFilters" aria-label="Movie availability"><button class="filter active" data-status="All">All titles</button><button class="filter" data-status="NOW">Now showing</button><button class="filter" data-status="UPCOMING">Coming soon</button><button class="filter" data-status="RERELEASE">Re-releases</button></div><div class="catalogue-meta"><span id="resultsCount" aria-live="polite">45 movies</span><label for="sortSelect">Sort</label><select id="sortSelect" aria-label="Sort movies"><option value="featured">Featured</option><option value="title">A–Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div></div>
+      <div class="filter-row genre-filters" id="filterRow"><button class="filter active" data-filter="All">All movies</button><button class="filter" data-filter="Action">Action</button><button class="filter" data-filter="Drama">Drama</button><button class="filter" data-filter="Sci-Fi">Sci-Fi</button><button class="filter" data-filter="Comedy">Comedy</button><button class="filter" data-filter="Thriller">Thriller</button><button class="filter" data-filter="Fantasy">Fantasy</button><button class="filter" data-filter="Animation">Animation</button><button class="filter" data-filter="Adventure">Adventure</button><button class="filter" data-filter="Horror">Horror</button><button class="filter" data-filter="Romance">Romance</button></div>
+      <div class="movie-grid" id="movieGrid"></div>
+      <div class="empty-state hidden" id="emptyState">No movies match your search. Try another title or genre.</div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="section-heading centered"><div class="eyebrow">SIMPLE. QUICK. MAGICAL.</div><h2>Your movie night, <span class="gradient-text">in 3 steps.</span></h2><p class="section-sub">From discovery to your digital ticket, we've made it effortless.</p></div>
+      <div class="steps"><article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Discover</h3><p>Explore movies, genres and showtimes in your city.</p></article><article class="step-card"><span class="step-number">02</span><div class="step-icon">▦</div><h3>Choose your seats</h3><p>Pick the perfect seats with our interactive seat map.</p></article><article class="step-card"><span class="step-number">03</span><div class="step-icon">✦</div><h3>Enjoy the show</h3><p>Get your booking ticket and get ready for the big screen.</p></article></div>
+    </section>
+
+    <section class="bookings-section" id="my-bookings">
+      <div class="section-heading"><div><div class="eyebrow">YOUR MOVIE DIARY</div><h2>My <span class="gradient-text">bookings.</span></h2><p class="section-sub">Your upcoming movie moments, all in one place.</p></div></div>
+      <div class="booking-list" id="bookingList"><div class="booking-empty">No bookings yet. Your next movie adventure is waiting.</div></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">M</span><span>MOVIE<span class="brand-accent">MAGIC</span><small>YOUR NEXT SCENE STARTS HERE</small></span></a><span>© 2026 Movie Magic. A student project prototype.</span><a href="#explore">Back to top ↑</a></footer>
+
+  <div class="modal-backdrop hidden" id="paymentModal">
+    <section class="pay-modal modal-card" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <button class="close-btn" id="payBack" aria-label="Back">×</button>
+      <div class="modal-kicker">SECURE CHECKOUT · DEMO</div>
+      <h2 id="payTitle">Complete your <span class="gradient-text">payment</span></h2>
+      <div class="pay-hold">⏱ Seats held for <strong id="payTimer">05:00</strong></div>
+      <div class="pay-summary" id="paySummary"></div>
+      <div class="pay-tabs" id="payTabs" role="tablist">
+        <button class="pay-tab active" data-method="upi" type="button">UPI</button>
+        <button class="pay-tab" data-method="card" type="button">Card</button>
+        <button class="pay-tab" data-method="wallet" type="button">Wallet</button>
+        <button class="pay-tab" data-method="netbanking" type="button">Bank</button>
+      </div>
+      <div class="pay-pane" data-pane="upi">
+        <label class="pay-label" for="upiId">UPI ID</label>
+        <input class="pay-input" id="upiId" placeholder="yourname@upi" autocomplete="off" inputmode="email" autocapitalize="off">
+        <div class="pay-chips"><button type="button" data-upi="@okhdfcbank">@okhdfcbank</button><button type="button" data-upi="@oksbi">@oksbi</button><button type="button" data-upi="@ybl">@ybl</button><button type="button" data-upi="@paytm">@paytm</button></div>
+      </div>
+      <div class="pay-pane hidden" data-pane="card">
+        <label class="pay-label" for="cardNo">Card number</label>
+        <input class="pay-input" id="cardNo" placeholder="4111 1111 1111 1111" inputmode="numeric" autocomplete="off" maxlength="19">
+        <div class="pay-row"><div><label class="pay-label" for="cardExp">Expiry</label><input class="pay-input" id="cardExp" placeholder="MM/YY" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+        <div><label class="pay-label" for="cardCvv">CVV</label><input class="pay-input" id="cardCvv" placeholder="•••" inputmode="numeric" maxlength="3" type="password" autocomplete="off"></div></div>
+        <label class="pay-label" for="cardName">Name on card</label>
+        <input class="pay-input" id="cardName" placeholder="Name on card" autocomplete="off">
+      </div>
+      <div class="pay-pane hidden" data-pane="wallet">
+        <div class="pay-options" id="walletOptions"><button type="button" class="pay-opt active" data-wallet="Paytm">Paytm</button><button type="button" class="pay-opt" data-wallet="PhonePe">PhonePe</button><button type="button" class="pay-opt" data-wallet="Amazon Pay">Amazon Pay</button><button type="button" class="pay-opt" data-wallet="MobiKwik">MobiKwik</button></div>
+      </div>
+      <div class="pay-pane hidden" data-pane="netbanking">
+        <div class="pay-options" id="bankOptions"><button type="button" class="pay-opt active" data-bank="SBI">SBI</button><button type="button" class="pay-opt" data-bank="HDFC Bank">HDFC Bank</button><button type="button" class="pay-opt" data-bank="ICICI Bank">ICICI Bank</button><button type="button" class="pay-opt" data-bank="Axis Bank">Axis Bank</button></div>
+      </div>
+      <p class="pay-error" id="payError" role="alert"></p>
+      <button class="primary-btn full-btn" id="payNow" type="button">Pay ₹0</button>
+      <p class="pay-note">Demo payment only. No real money is charged and card details are never saved.<br><span id="payHint">Try UPI <b>demo@upi</b>. Use <b>fail@upi</b> to test a failed payment.</span></p>
+      <div class="pay-processing hidden" id="payProcessing"><div class="pay-spinner"></div><strong id="payProcText">Processing payment…</strong><span>Please don't close this screen</span></div>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="bookingModal">
+    <section class="booking-modal modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-btn" data-close="bookingModal" aria-label="Close">×</button>
+      <div class="modal-kicker">BOOK YOUR EXPERIENCE</div><h2 id="modalTitle">Choose your <span class="gradient-text">seats.</span></h2>
+      <div class="booking-movie" id="bookingMovie"></div>
+      <div class="showtime-row" id="showtimeRow"></div>
+      <div class="screen-wrap"><div class="screen-glow"></div><div class="screen-shape">SCREEN THIS WAY</div></div>
+      <div class="seat-legend"><span><i class="seat-dot available"></i> Available</span><span><i class="seat-dot selected"></i> Selected</span><span><i class="seat-dot occupied"></i> Occupied</span></div>
+      <div class="seat-map" id="seatMap"></div>
+      <div class="booking-summary"><div><span>Selected seats</span><strong id="selectedSeats">None</strong></div><div><span>Total amount</span><strong id="totalAmount">₹0</strong></div></div>
+      <button class="primary-btn full-btn" id="confirmBooking" disabled>Confirm booking <span>→</span></button>
+      <p class="demo-note">Demo only: no real payment is collected.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="profileModal">
+    <section class="small-modal modal-card" role="dialog" aria-modal="true"><button class="close-btn" data-close="profileModal">×</button><div class="modal-kicker">YOUR ACCOUNT</div><h2>Welcome to <span class="gradient-text">Movie Magic.</span></h2><p class="muted">This frontend preview uses a local demo profile. Real account authentication can be connected in the backend phase.</p><label class="input-label" for="nameInput">Your name</label><input id="nameInput" class="modal-input" value="Movie Explorer"><button class="primary-btn full-btn" id="saveProfile">Save profile <span>→</span></button><a class="text-btn full-btn" id="authLink" href="login.html">Log in or register →</a><button class="text-btn full-btn" id="logoutBtn" style="display:none">Log out</button></section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="successModal">
+    <section class="success-card modal-card" role="dialog" aria-modal="true"><button class="close-btn" data-close="successModal">×</button><div class="ticket-check"><div class="ticket-shape"><span>✓</span></div><div class="ticket-spark">✦</div></div><div class="modal-kicker success-kicker">IT'S A MOVIE DATE</div><h2>Booking <span class="gradient-text">confirmed!</span></h2><p id="successText">Your seats are saved. Get ready for the show.</p><div class="ticket-preview" id="ticketPreview"></div><button class="primary-btn full-btn" id="downloadTicket">Download ticket ↓</button><button class="text-btn full-btn" data-close="successModal">Awesome, let's go →</button></section>
+  </div>
+  <div class="modal-backdrop hidden" id="refundModal"><section class="small-modal modal-card refund-card" role="dialog" aria-modal="true"><button class="close-btn" data-close="refundModal">×</button><div class="refund-icon">↩</div><div class="modal-kicker">BOOKING CANCELLED</div><h2>Refund <span class="gradient-text">initiated</span></h2><p class="muted">Your seats are free again. This is a demo, so no real money moves.</p><div class="refund-amount" id="refundAmount">₹0</div><div class="refund-details" id="refundDetails"></div><button class="primary-btn full-btn" data-close="refundModal">Got it</button></section></div>
+  <div class="modal-backdrop hidden" id="cancelModal"><section class="small-modal modal-card" role="dialog" aria-modal="true"><button class="close-btn" data-close="cancelModal">×</button><div class="modal-kicker">CANCEL BOOKING</div><h2>Are you sure?</h2><p class="muted" id="cancelText">Do you want to cancel this booking?</p><button class="primary-btn full-btn" id="confirmCancel">Yes, cancel booking</button><button class="text-btn full-btn" data-close="cancelModal">Keep booking</button></section></div>
+  <div class="toast" id="toast"></div>
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
