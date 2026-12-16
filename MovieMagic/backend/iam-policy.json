@@ -1,0 +1,5 @@
+{"Version":"2012-10-17","Statement":[
+{"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Query","dynamodb:Scan"],
+ "Resource":["arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_users","arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_movies","arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_otp","arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_seats","arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_bookings","arn:aws:dynamodb:REGION:ACCOUNT_ID:table/mm_bookings/index/email-index"]},
+{"Effect":"Allow","Action":"ses:SendEmail","Resource":"*"},
+{"Effect":"Allow","Action":"sns:Publish","Resource":"arn:aws:sns:REGION:ACCOUNT_ID:moviemagic-bookings"}]}
