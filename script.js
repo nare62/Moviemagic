@@ -485,7 +485,7 @@ function buildTicketPdf(jpg,iw,ih){
   const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length;}
   return out;
 }
-$("#movieGrid").addEventListener("click",e=>{
+$("#movies").addEventListener("click",e=>{
   const book=e.target.closest("[data-book]"), notify=e.target.closest("[data-notify]");
   if(book){const movie=movies.find(m=>m.id===Number(book.dataset.book));if(movie)openBooking(movie);}
   if(notify){const movie=movies.find(m=>m.id===Number(notify.dataset.notify));if(movie)notifyMovie(movie);}
@@ -541,7 +541,7 @@ const st=$("#movieCountStat"),to=+st.textContent;if(!calm&&to){let t0;const f=t=
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
 document.querySelectorAll(".section-heading,.step-card,.search-panel,.how-section .eyebrow").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=(i%3)*90+"ms";io?io.observe(e):e.classList.add("in")});
 // movie card 3D tilt + glare
-const g=$("#movieGrid");
+const g=$("#movies");
 g.addEventListener("pointermove",e=>{if(!fine||calm)return;const p=e.target.closest(".movie-poster");if(!p)return;const r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;p.style.setProperty("--ry",x*12+"deg");p.style.setProperty("--rx",-y*12+"deg");p.style.setProperty("--gx",(x+.5)*100+"%");p.style.setProperty("--gy",(y+.5)*100+"%")});
 g.addEventListener("pointerout",e=>{const p=e.target.closest(".movie-poster");if(p&&!p.contains(e.relatedTarget)){p.style.setProperty("--rx","0deg");p.style.setProperty("--ry","0deg")}});
 // hero parallax + cursor glow
