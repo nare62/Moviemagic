@@ -112,7 +112,7 @@ let activeTicketCode = null, cancelTarget = null;
 const occupiedBase = new Set(); // No pre-reserved demo seats; only actual saved bookings can block a seat.
 function safeText(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function movieStatus(movie){
-  if (movie.rating === "UPCOMING" || movie.duration === "TBA") return "UPCOMING";
+  if (movie.releaseStatus === "UPCOMING" || (!movie.releaseStatus && (movie.rating === "UPCOMING" || movie.duration === "TBA"))) return "UPCOMING";
   if (/RE-RELEASE/i.test(movie.tag || "")) return "RERELEASE";
   return "NOW";
 }
@@ -139,21 +139,29 @@ function renderMovies(){
   const q = $("#searchInput").value.trim().toLowerCase();
   const genre = $("#genreSelect").value;
   const sort = $("#sortSelect")?.value || "featured";
-  let list = movies.filter(m => {
-    const status = movieStatus(m);
-    return (activeFilter === "All" || m.genre === activeFilter) &&
-      (genre === "All genres" || m.genre === genre) &&
-      (activeStatus === "All" || status === activeStatus) &&
-      (!q || (m.title + " " + m.genre + " " + m.language + " " + m.tag).toLowerCase().includes(q));
-  });
-  if (sort === "title") list.sort((a,b)=>a.title.localeCompare(b.title));
-  if (sort === "price-low") list.sort((a,b)=>a.price-b.price);
-  if (sort === "price-high") list.sort((a,b)=>b.price-a.price);
-  $("#movieGrid").innerHTML = list.map((m,i) => {
-    const status = movieStatus(m), upcoming = status === "UPCOMING";
-    const statusLabel = upcoming ? "COMING SOON" : status === "RERELEASE" ? "RE-RELEASE" : "NOW SHOWING";
-    return `<article class="movie-card reveal-card" style="--card-index:${Math.min(i,12)}"><div class="movie-poster"><img src="${m.image || posterFallback(m.title,m.genre)}" alt="${safeText(m.title)} poster" loading="lazy"><div class="poster-overlay"></div><i class="glare"></i><span class="movie-tag">${safeText(m.tag)}</span><span class="movie-rating">${upcoming ? "✦ UPCOMING" : `★ ${safeText(m.rating)}`}</span><span class="status-pill ${status.toLowerCase()}">${statusLabel}</span></div><div class="movie-info"><h3>${safeText(m.title)}</h3><div class="movie-meta">${safeText(m.genre)} &nbsp;•&nbsp; ${safeText(m.language)} &nbsp;•&nbsp; ${safeText(m.duration)}</div><div class="movie-bottom"><span class="price">${upcoming ? "Release details TBA" : `From ₹${m.price}`}</span><button class="book-btn ${upcoming ? "notify-btn" : ""}" data-${upcoming ? "notify" : "book"}="${m.id}">${upcoming ? "Remind me ♡" : "Book tickets ↗"}</button></div></div></article>`;
-  }).join("");
+  let list = movies.filter(m => (activeFilter === "All" || m.genre === activeFilter) &&
+    (genre === "All genres" || m.genre === genre) &&
+    (!q || (m.title + " " + m.genre + " " + m.language + " " + m.tag).toLowerCase().includes(q)));
+  const upcoming = list.filter(m => movieStatus(m) === "UPCOMING");
+  const released = list.filter(m => movieStatus(m) !== "UPCOMING");
+  const sortList = a => { if (sort === "title") a.sort((x,y)=>x.title.localeCompare(y.title)); if (sort === "price-low") a.sort((x,y)=>x.price-y.price); if (sort === "price-high") a.sort((x,y)=>y.price-x.price); };
+  sortList(upcoming); sortList(released);
+  const card = (m,i) => {
+    const status = movieStatus(m), isUpcoming = status === "UPCOMING";
+    const statusLabel = isUpcoming ? "COMING SOON" : status === "RERELEASE" ? "RE-RELEASE" : "NOW SHOWING";
+    return `<article class="movie-card reveal-card" style="--card-index:${Math.min(i,12)}"><div class="movie-poster"><img src="${m.image || posterFallback(m.title,m.genre)}" alt="${safeText(m.title)} poster" loading="lazy"><div class="poster-overlay"></div><i class="glare"></i><span class="movie-tag">${safeText(m.tag)}</span><span class="movie-rating">${isUpcoming ? "✦ UPCOMING" : `★ ${safeText(m.rating === "UPCOMING" ? "—" : m.rating)}`}</span><span class="status-pill ${status.toLowerCase()}">${statusLabel}</span></div><div class="movie-info"><h3>${safeText(m.title)}</h3><div class="movie-meta">${safeText(m.genre)} &nbsp;•&nbsp; ${safeText(m.language)} &nbsp;•&nbsp; ${safeText(m.duration)}</div><div class="movie-bottom"><span class="price">${isUpcoming ? "Release details TBA" : `From ₹${m.price}`}</span><button class="book-btn ${isUpcoming ? "notify-btn" : ""}" data-${isUpcoming ? "notify" : "book"}="${m.id}">${isUpcoming ? "Remind me ♡" : "Book tickets ↗"}</button></div></div></article>`;
+  };
+  const upVisible = activeStatus === "All" || activeStatus === "UPCOMING";
+  const relVisible = activeStatus === "All" || activeStatus === "NOW" || activeStatus === "RERELEASE";
+  $("#upcomingShelf").classList.toggle("hidden",!upVisible);
+  $("#releasedShelf").classList.toggle("hidden",!relVisible);
+  $("#upcomingMovieGrid").innerHTML = upcoming.map(card).join("");
+  $("#releasedMovieGrid").innerHTML = released.filter(m=>activeStatus!=="RERELEASE"||movieStatus(m)==="RERELEASE").map(card).join("");
+  $("#upcomingCount").textContent = `${upcoming.length} ${upcoming.length===1?"movie":"movies"}`;
+  const relShown = released.filter(m=>activeStatus!=="RERELEASE"||movieStatus(m)==="RERELEASE");
+  $("#releasedCount").textContent = `${relShown.length} ${relShown.length===1?"movie":"movies"}`;
+  $("#upcomingEmpty").classList.toggle("hidden",!upVisible||upcoming.length>0);
+  $("#releasedEmpty").classList.toggle("hidden",!relVisible||relShown.length>0);
   $("#emptyState").classList.toggle("hidden",list.length>0);
   $("#resultsCount").textContent = `${list.length} ${list.length===1?"movie":"movies"}`;
   document.querySelectorAll(".reveal-card img").forEach(img=>safeImage(img,img.alt.replace(/ poster$/i,""),"MOVIE"));
@@ -554,29 +562,47 @@ if(API_BASE&&authUser)mmApi("GET","/api/bookings").then(d=>{bookings=d.bookings;
 
 /* ===== Header search button + admin movie editor ===== */
 const origMovies=JSON.parse(JSON.stringify(movies));
-const EDIT_KEY="mm_movie_edits",EDIT_FIELDS=["title","genre","language","duration","rating","price","tag","image","times"];
+const EDIT_KEY="mm_movie_edits",EDIT_FIELDS=["title","genre","language","duration","rating","price","tag","image","times","releaseStatus"];
 const isAdmin=!!authUser&&(API_BASE?authUser.admin===true:(typeof ADMIN_EMAILS!=="undefined"&&ADMIN_EMAILS.map(e=>e.toLowerCase()).includes(String(authUser.email).toLowerCase())));
-let movieEdits={},editId=null;
-function applyEdits(){movies.forEach(m=>{const o=origMovies.find(x=>x.id===m.id),e=movieEdits[m.id];EDIT_FIELDS.forEach(k=>{m[k]=e&&k in e?e[k]:o[k]})})}
+let movieEdits={},editId=null,creatingMovie=false;
+function applyEdits(){
+  movies.splice(0,movies.length,...origMovies.map(o=>({...o})));
+  Object.entries(movieEdits).forEach(([id,e])=>{
+    if(e.deleted){const n=movies.findIndex(m=>m.id===+id);if(n>=0)movies.splice(n,1);return}
+    let m=movies.find(x=>x.id===+id);
+    if(!m&&e.custom){m={id:+id};movies.push(m)}
+    if(m)EDIT_FIELDS.forEach(k=>{if(k in e)m[k]=e[k]});
+  });
+}
 (async()=>{try{movieEdits=API_BASE?(await mmApi("GET","/api/movies")).edits||{}:JSON.parse(localStorage.getItem(EDIT_KEY)||"{}")}catch(e){movieEdits={}}applyEdits();renderMovies()})();
 document.querySelector(".top-actions").insertAdjacentHTML("afterbegin",'<button class="icon-btn" id="navSearchBtn" aria-label="Search movies">🔍</button>'+(isAdmin?'<button class="icon-btn" id="adminBtn" aria-label="Admin: edit movies">⚙</button>':""));
 $("#navSearchBtn").onclick=()=>{$("#movies").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#searchInput").focus(),450)};
 if(isAdmin){
   const fld=(k,l,t="text")=>`<label class="input-label" for="ed_${k}">${l}</label><input class="modal-input" id="ed_${k}" type="${t}" autocomplete="off">`;
-  document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop hidden" id="adminModal"><section class="modal-card admin-card" role="dialog" aria-modal="true"><button class="close-btn" data-aclose="adminModal">×</button><div class="modal-kicker">ADMIN</div><h2>Manage <span class="gradient-text">movies.</span></h2><input class="modal-input" id="adminSearch" type="search" placeholder="Search movies to edit…" aria-label="Search movies to edit"><div id="adminList"></div><p class="muted admin-note">${API_BASE?"Changes are saved on the server for everyone.":"Demo mode: changes are saved in this browser only."}</p></section></div>
-<div class="modal-backdrop hidden" id="editModal"><section class="modal-card admin-card" role="dialog" aria-modal="true"><button class="close-btn" data-aclose="editModal">×</button><div class="modal-kicker">EDIT MOVIE</div><h2 id="editTitle"></h2>${fld("title","Title")}${fld("genre","Genre")}${fld("language","Language")}${fld("duration","Duration (2h 30m, or TBA)")}${fld("rating","Rating (7.8, or UPCOMING)")}${fld("price","Ticket price (₹50 to ₹1000)","number")}${fld("tag","Tag line")}${fld("image","Poster link (https://…, optional)","url")}${fld("times","Showtimes, comma separated (10:30 AM, 2:15 PM)")}<p class="admin-err" id="editMsg" role="alert"></p><button class="primary-btn full-btn" id="saveEdit">Save changes <span>→</span></button><button class="text-btn full-btn" id="resetEdit">Restore original</button></section></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop hidden" id="adminModal"><section class="modal-card admin-card" role="dialog" aria-modal="true"><button class="close-btn" data-aclose="adminModal">×</button><div class="modal-kicker">ADMIN</div><h2>Manage <span class="gradient-text">movies.</span></h2><button class="primary-btn full-btn" id="addMovieBtn" type="button">+ Add movie <span>→</span></button><input class="modal-input" id="adminSearch" type="search" placeholder="Search movies…" aria-label="Search movies"><div id="adminList"></div><p class="muted admin-note">${API_BASE?"Changes are saved on the server for everyone.":"Demo mode: changes are saved in this browser only."}</p></section></div>
+<div class="modal-backdrop hidden" id="editModal"><section class="modal-card admin-card" role="dialog" aria-modal="true"><button class="close-btn" data-aclose="editModal">×</button><div class="modal-kicker" id="editKicker">EDIT MOVIE</div><h2 id="editTitle"></h2>${fld("title","Title")}${fld("genre","Genre")}${fld("language","Language")}${fld("duration","Duration (2h 30m, or TBA)")}${fld("rating","Rating (7.8, or UPCOMING)")}${fld("price","Ticket price (₹50 to ₹1000)","number")}${fld("tag","Tag line")}${fld("image","Poster link (https://…, optional)","url")}${fld("times","Showtimes, comma separated (10:30 AM, 2:15 PM)")}<label class="input-label" for="ed_releaseStatus">Movie section</label><select class="modal-input" id="ed_releaseStatus"><option value="UPCOMING">Upcoming</option><option value="RELEASED">Released</option></select><p class="admin-err" id="editMsg" role="alert"></p><button class="primary-btn full-btn" id="saveEdit">Save changes <span>→</span></button><button class="text-btn full-btn" id="deleteMovie">Delete movie</button></section></div>`);
   function adminRows(){const q=$("#adminSearch").value.trim().toLowerCase(),l=movies.filter(m=>!q||(m.title+" "+m.genre+" "+m.language).toLowerCase().includes(q));
-    $("#adminList").innerHTML=l.length?l.map(m=>`<div class="admin-row"><div><b>${safeText(m.title)}</b><small>${safeText(m.genre)} · ₹${m.price} · ${movieStatus(m)==="UPCOMING"?"Upcoming":"Now showing"}${movieEdits[m.id]?" · edited":""}</small></div><button class="text-btn" data-edit="${m.id}">Edit</button></div>`).join(""):'<p class="muted">No movies match your search.</p>'}
+    $("#adminList").innerHTML=l.length?l.map(m=>`<div class="admin-row"><div><b>${safeText(m.title)}</b><small>${safeText(m.genre)} · ₹${m.price} · ${movieStatus(m)==="UPCOMING"?"Upcoming":"Released"}${movieEdits[m.id]?" · edited":""}</small></div><div class="admin-actions"><button class="text-btn" data-move="${m.id}" data-next="${movieStatus(m)==="UPCOMING"?"RELEASED":"UPCOMING"}">${movieStatus(m)==="UPCOMING"?"Mark released":"Move to upcoming"}</button><button class="text-btn" data-edit="${m.id}">Edit</button><button class="text-btn admin-delete" data-delete="${m.id}">Delete</button></div></div>`).join(""):'<p class="muted">No movies match your search.</p>'}
   $("#adminBtn").onclick=()=>{$("#adminSearch").value="";adminRows();openModal("adminModal")};
   $("#adminSearch").oninput=adminRows;
-  $("#adminList").onclick=e=>{const b=e.target.closest("[data-edit]");if(!b)return;const m=movies.find(x=>x.id===+b.dataset.edit);editId=m.id;EDIT_FIELDS.forEach(k=>{$("#ed_"+k).value=k==="times"?m.times.join(", "):(m[k]??"")});$("#editTitle").textContent=m.title;$("#editMsg").textContent="";openModal("editModal")};
+  $("#adminList").onclick=e=>{const del=e.target.closest("[data-delete]");if(del){removeMovie(+del.dataset.delete);return}const move=e.target.closest("[data-move]");if(move){moveMovie(+move.dataset.move,move.dataset.next);return}const b=e.target.closest("[data-edit]");if(!b)return;const m=movies.find(x=>x.id===+b.dataset.edit);creatingMovie=false;editId=m.id;EDIT_FIELDS.forEach(k=>{$("#ed_"+k).value=k==="times"?m.times.join(", "):k==="releaseStatus"?(m.releaseStatus|| (movieStatus(m)==="UPCOMING"?"UPCOMING":"RELEASED")):(m[k]??"")});$("#editKicker").textContent="EDIT MOVIE";$("#editTitle").textContent=m.title;$("#saveEdit").innerHTML='Save changes <span>→</span>';$("#deleteMovie").classList.remove("hidden");$("#editMsg").textContent="";openModal("editModal")};
+  $("#addMovieBtn").onclick=()=>{creatingMovie=true;editId=null;EDIT_FIELDS.forEach(k=>{$("#ed_"+k).value=k==="rating"?"UPCOMING":k==="duration"?"TBA":k==="price"?"180":k==="times"?"10:30 AM, 2:00 PM, 6:00 PM":k==="releaseStatus"?"UPCOMING":""});$("#editKicker").textContent="ADD MOVIE";$("#editTitle").textContent="Add a new movie";$("#saveEdit").innerHTML='Add movie <span>→</span>';$("#deleteMovie").classList.add("hidden");$("#editMsg").textContent="";openModal("editModal")};
+  async function moveMovie(id,status){const m=movies.find(x=>x.id===id);if(!m)return;try{const d={...Object.fromEntries(EDIT_FIELDS.filter(k=>k!=="releaseStatus").map(k=>[k,m[k]])),releaseStatus:status};if(API_BASE)await mmApi("POST","/api/admin/movies/"+id,d);movieEdits[id]={...(movieEdits[id]||{}),releaseStatus:status};if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();toast(status==="RELEASED"?"Movie moved to Released movies":"Movie moved to Upcoming movies")}catch(e){toast(e.message)}}
+  async function removeMovie(id){const m=movies.find(x=>x.id===id);if(!m||!confirm('Delete "'+m.title+'" from the movie catalogue?'))return;try{if(API_BASE)await mmApi("DELETE","/api/admin/movies/"+id);movieEdits[id]={...(movieEdits[id]||{}),deleted:true};if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();toast("Movie deleted")}catch(e){toast(e.message)}}
+  $("#deleteMovie").onclick=()=>removeMovie(editId);
   document.querySelectorAll("[data-aclose]").forEach(b=>b.onclick=()=>closeModal(b.dataset.aclose));
   $("#saveEdit").onclick=async()=>{const g=k=>$("#ed_"+k).value.trim(),times=g("times").split(",").map(t=>t.trim().toUpperCase().replace(/\s+/g," ")).filter(Boolean);
-    const d={title:g("title"),genre:g("genre"),language:g("language"),duration:g("duration"),rating:g("rating"),price:Number(g("price")),tag:g("tag"),image:g("image"),times};
+    const d={title:g("title"),genre:g("genre"),language:g("language"),duration:g("duration"),rating:g("rating"),price:Number(g("price")),tag:g("tag"),image:g("image"),times,releaseStatus:g("releaseStatus")};
     const bad=d.title.length<2?"Enter a title.":(!d.genre||!d.language)?"Genre and language are required.":!(d.rating==="UPCOMING"||/^(10(\.0)?|\d(\.\d)?)$/.test(d.rating))?"Rating must look like 7.8, or UPCOMING.":!(d.duration==="TBA"||/^\d{1,2}h \d{2}m$/.test(d.duration))?"Duration must look like 2h 30m, or TBA.":(!Number.isInteger(d.price)||d.price<50||d.price>1000)?"Price must be a whole number from 50 to 1000.":(!times.length||times.length>8||!times.every(t=>/^\d{1,2}:\d{2} [AP]M$/.test(t)))?"Showtimes must look like 10:30 AM, 2:15 PM (up to 8).":(d.image&&!/^https:\/\//.test(d.image))?"Poster link must start with https://":"";
     if(bad){$("#editMsg").textContent=bad;return}
-    try{if(API_BASE)await mmApi("POST","/api/admin/movies/"+editId,d);movieEdits[editId]=d;if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();closeModal("editModal");toast("Movie updated")}catch(e){$("#editMsg").textContent=e.message}};
-  $("#resetEdit").onclick=async()=>{try{if(API_BASE)await mmApi("DELETE","/api/admin/movies/"+editId);delete movieEdits[editId];if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));applyEdits();renderMovies();adminRows();closeModal("editModal");toast("Original details restored")}catch(e){$("#editMsg").textContent=e.message}};
+    try{
+      const id=creatingMovie?Math.max(1000,...origMovies.map(m=>m.id),...Object.keys(movieEdits).map(Number))+1:editId;
+      if(API_BASE)await mmApi("POST","/api/admin/movies/"+id,d);
+      movieEdits[id]={...d,...(creatingMovie?{custom:true}:{})};delete movieEdits[id].deleted;
+      if(!API_BASE)localStorage.setItem(EDIT_KEY,JSON.stringify(movieEdits));
+      applyEdits();renderMovies();adminRows();closeModal("editModal");toast(creatingMovie?"Movie added":"Movie updated");
+    }catch(e){$("#editMsg").textContent=e.message}};
+
 }
 
 /* ===== Real-time showtimes, GPS location, nearby theatres ===== */

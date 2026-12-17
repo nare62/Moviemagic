@@ -25,3 +25,8 @@ Open `index.html` (Acode: Preview).
 - The GPS button (search panel and booking window) asks for your location, fills in your city, and lists nearby cinemas from OpenStreetMap, nearest first. Your location is not stored or sent to our server.
 - Limits: OpenStreetMap coverage varies, so small towns may show few or no cinemas, and the free lookup services can be slow. Before GPS is used, a list of popular theatres (Prasads IMAX, AMB Cinemas, PVR, INOX, etc.) is shown. Theatre names are real but **showtimes and seats are demo data**, not those theatres' schedules. GPS needs https and your permission. The PDF ticket does not show the theatre yet.
 - AWS mode: redeploy `backend/app.py` (seat keys now include date and theatre).
+
+## Movie catalogue sections (admin)
+The catalogue is displayed in separate **Upcoming movies** and **Released movies** shelves. In the Admin movie manager, use **Mark released** or **Move to upcoming** to change a title's shelf. The Edit/Add form also includes a **Movie section** selector. These changes are saved in the MovieMagic movies DynamoDB table when the API is enabled; demo mode stores them in the current browser only.
+
+When deploying this update to AWS, deploy both the frontend and `backend/app.py`, then restart the `moviemagic` systemd service. The backend now accepts and stores the `releaseStatus` field on movie edit records. No DynamoDB table schema change is required because the table stores movie fields as item attributes.

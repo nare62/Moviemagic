@@ -181,3 +181,35 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opa
 .tb-note{font-size:11px;margin:4px 0 0}
 .day-row{display:flex;gap:10px;margin:10px 0}.day-chip{padding:8px 16px;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0a;color:inherit;cursor:pointer;font-size:13px}.day-chip.active{background:linear-gradient(135deg,#714dff,#ed36bd);border-color:transparent}
 .no-shows{grid-column:1/-1;text-align:center;padding:14px 0;margin:0}
+
+/* Admin movie management actions */
+.admin-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.admin-delete{color:#ff8796}
+#addMovieBtn{margin:14px 0 12px}
+.admin-card .admin-row .text-btn{font-size:13px}
+
+/* Separate Upcoming and Released movie shelves */
+.movie-shelf{margin-top:34px}.shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid #e5a1ff25}.shelf-heading h3{font:700 clamp(22px,3vw,30px)/1.15 var(--display);letter-spacing:-.7px;margin:7px 0}.shelf-count{color:#d8b8f4;font-size:11px;border:1px solid #e5a1ff35;background:#251333;border-radius:20px;padding:7px 11px;white-space:nowrap}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.admin-actions button{font-size:10px}.admin-actions [data-move]{color:#d6b5ff}.movie-shelf .empty-state{margin-bottom:12px}
+
+/* ===== Consistent MovieMagic button system ===== */
+button{ -webkit-tap-highlight-color:transparent; }
+button:focus-visible{outline:2px solid #ff9be9;outline-offset:3px;}
+button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.65);}
+.icon-btn,.profile-btn,.primary-btn,.search-btn,.book-btn,.filter,.showtime,.pay-tab,.pay-opt,.gps-btn,.theatre-opt,.day-chip,.seat,.cancel-booking,.close-btn,.auth-tab,.auth-link,.show-pass,.admin-actions button{transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s;}
+.close-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e6a0ff2b;border-radius:50%;background:#ffffff0a;color:#d8c8ec;line-height:1;padding:0;}
+.close-btn:hover{background:#f12bb62b;border-color:#ff8be5;color:#fff;transform:rotate(90deg);}
+.day-chip:hover,.theatre-opt:hover,.showtime:hover:not(:disabled),.pay-opt:hover:not(:disabled),.pay-chips button:hover{border-color:#ed79dc;background:#e83ab51f;color:#fff;box-shadow:0 0 14px #d83ad522;}
+.auth-tab:hover:not(.active){background:#ffffff0c;color:#fff;}
+.auth-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid transparent;border-radius:8px;color:#e5a1ff;}
+.auth-link:hover:not(:disabled){background:#f12bb61c;border-color:#e88be64d;color:#fff;text-decoration:none;}
+.show-pass{padding:6px 10px;border:1px solid #e69cff40;border-radius:8px;background:#ffffff0b;color:#e5c9ff;font-weight:700;}
+.show-pass:hover{background:#f12bb629;border-color:#ed79dc;color:#fff;}
+.admin-actions{gap:7px;}
+.admin-actions button,.admin-card .text-btn.full-btn{min-height:34px;padding:8px 12px;border:1px solid #e69cff48;border-radius:9px;background:linear-gradient(120deg,#f12bb61b,#8738f626);color:#eadcff;font-size:11px;font-weight:700;line-height:1.2;}
+.admin-actions button:hover,.admin-card .text-btn.full-btn:hover{transform:translateY(-1px);border-color:#ed79dc;background:linear-gradient(120deg,#f12bb644,#8738f64a);color:#fff;box-shadow:0 5px 16px #d33de52b;}
+.admin-actions [data-move]{border-color:#a879f46b;background:#8650e52b;color:#e3caff;}
+.admin-actions [data-edit]{border-color:#6f9cff60;background:#477eff20;color:#c8d9ff;}
+.admin-actions .admin-delete,.admin-card .text-btn.full-btn#deleteMovie{border-color:#ff829766;background:#e83b5b18;color:#ffabb9;}
+.admin-actions .admin-delete:hover,.admin-card .text-btn.full-btn#deleteMovie:hover{border-color:#ff8297;background:#e83b5b35;color:#fff;box-shadow:0 5px 16px #e83b5b2b;}
+.admin-card .text-btn.full-btn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;font-size:13px;}
+@media(max-width:560px){.admin-row{align-items:flex-start;flex-direction:column}.admin-actions{width:100%;justify-content:flex-start}.admin-actions button{flex:1 1 auto}.close-btn{width:36px;height:36px}}
