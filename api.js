@@ -2,7 +2,7 @@
 const API_BASE="https://moviemagic62.duckdns.org";
 async function mmApi(method,path,body){
   const h={"Content-Type":"application/json"},t=localStorage.getItem("mm_token");if(t)h.Authorization="Bearer "+t;
-  let r;try{r=await fetch(API_BASE+path,{method,headers:{...h,"Cache-Control":"no-cache"},cache:"no-store",body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("Cannot reach the server. Check your connection.")}
+  let r;try{r=await fetch(API_BASE+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("Cannot reach the server. Check your connection.")}
   const d=await r.json().catch(()=>({}));
   if(r.status===401&&t){localStorage.removeItem("mm_token");localStorage.removeItem("movieMagicDemoUser");window.dispatchEvent(new Event("mm:logout"))}
   if(!r.ok)throw new Error(d.error||"Request failed.");return d}
